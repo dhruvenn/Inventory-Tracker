@@ -327,10 +327,18 @@ const fmtN = n => Math.round(num(n)).toLocaleString('en-IN');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const todayISO = () => new Date().toLocaleDateString('en-CA');
 const nowTime = () => new Date().toTimeString().slice(0, 5);
-const monthKey = d => String(d || '').slice(0, 7);
+// Any date the Sheet returns (plain text, or a timestamp) becomes yyyy-MM-dd in Indian time
+const ymd = v => {
+  if (!v) return '';
+  const s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s);
+  return isNaN(d) ? s.slice(0, 10) : d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+};
+const monthKey = d => ymd(d).slice(0, 7);
 const byId = (arr, id) => arr.find(x => String(x.id) === String(id));
 const same = (a, b) => String(a) === String(b);
-const fmtDate = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
+const fmtDate = s => { const v = ymd(s); if (!v) return ''; const [y, m, d] = v.split('-'); return `${d}/${m}/${y}`; };
 const waNumber = m => { let n = String(m || '').replace(/\D/g, ''); if (n.length === 10) n = '91' + n; return n; };
 const delay = ms => new Promise(r => setTimeout(r, ms));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -448,6 +456,9 @@ async function load(manual = false) {
     if (!d.products) throw new Error('Wrong script URL. Open Setup and paste the INVENTORY script /exec URL.');
     S.products = d.products || []; S.stock = d.stock || []; S.customers = d.customers || [];
     S.deliveries = d.deliveries || []; S.payments = d.payments || []; S.banks = d.banks || [];
+    S.stock.forEach(x => { x.date = ymd(x.date); });
+    S.deliveries.forEach(x => { x.date = ymd(x.date); x.due_date = ymd(x.due_date); });
+    S.payments.forEach(x => { x.date = ymd(x.date); });
     S.loaded = true;
     render();
     if (manual) toast('Synced with Google Sheet');
