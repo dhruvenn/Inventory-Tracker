@@ -6,226 +6,254 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Inventory">
-<meta name="theme-color" content="#b9a8d8">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <link rel="icon" type="image/png" sizes="180x180" href="icon.png">
 <title>Inventory</title>
 <style>
+  /* Tokens taken from the reference design variables */
   :root {
-    --bg: #b9a8d8; --grid: rgba(255,255,255,0.22);
-    --panel: #efe9f9; --panel-2: #e4dbf5; --header: #cfe7df;
-    --ink: #17142a; --muted: #5d5673;
-    --accent: #f7d674; --accent-2: #f5b97a; --ok: #cfe7df; --warn: #f5b97a;
-    --border: #17142a; --shadow: #17142a;
+    --bg: #FFFFFF; --card: #FAFAFA; --card-2: #F5F5F5; --line: #E5E5E5;
+    --fg: #0A0A0A; --muted: #737373; --primary: #156DFF; --on-primary: #FFFFFF;
+    --soft-blue: #A9C7FF; --destructive: #E82628; --destructive-bg: #FFE7E6;
+    --warning: #C2410C; --warning-bg: #FEF2E7; --success-bg: #E7F6EE; --success: #137A3E;
+    --nav: #0A0A0A; --nav-fg: #FFFFFF; --chip: #F0F0F0;
     color-scheme: light;
   }
   [data-theme="dark"] {
-    --bg: #1b1730; --grid: rgba(255,255,255,0.05);
-    --panel: #2a2445; --panel-2: #342c55; --header: #2f4f4b;
-    --ink: #f3efff; --muted: #b3aacb;
-    --accent: #e9c25e; --accent-2: #d98f52; --ok: #2f4f4b; --warn: #d98f52;
-    --border: #000000; --shadow: #000000;
+    --bg: #0A0A0A; --card: #171717; --card-2: #262626; --line: #282828;
+    --fg: #FAFAFA; --muted: #A1A1A1; --primary: #156DFF; --on-primary: #FFFFFF;
+    --soft-blue: #1F3FAD; --destructive: #FC383A; --destructive-bg: #240B11;
+    --warning: #F5A66B; --warning-bg: #25150A; --success-bg: #0F2A1A; --success: #6FD79A;
+    --nav: #FFFFFF; --nav-fg: #0A0A0A; --chip: #262626;
     color-scheme: dark;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    font-family: "Space Grotesk", "Helvetica Neue", -apple-system, Arial, sans-serif;
-    color: var(--ink); background-color: var(--bg);
-    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 56px 56px;
+    font-family: "Uncut Sans", "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--fg); background: var(--bg);
     padding: env(safe-area-inset-top, 0) 0 calc(120px + env(safe-area-inset-bottom, 0));
-    -webkit-font-smoothing: antialiased; transition: background-color .3s, color .3s;
+    -webkit-font-smoothing: antialiased; transition: background .3s, color .3s;
   }
-  body.busy .btn, body.busy .round, body.busy .fab, body.busy .tab, body.busy .seg button {
-    pointer-events: none; opacity: .5;
-  }
-  header {
-    position: sticky; top: 0; z-index: 10; background: var(--header);
-    border-bottom: 2px solid var(--border); padding: 14px 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  header h1 { font-size: 20px; font-weight: 700; margin: 0; }
-  .hbtns { display: flex; gap: 8px; }
-  .round {
-    width: 40px; height: 40px; border-radius: 50%; background: var(--panel); color: var(--ink);
-    border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--shadow);
-    font-size: 16px; cursor: pointer; display: grid; place-items: center; padding: 0; flex-shrink: 0; font-family: inherit;
-  }
-  .round:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--shadow); }
+  .mono { font-family: "Necto Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+  body.busy .btn, body.busy .round, body.busy .fab, body.busy .navbtn, body.busy .seg button { pointer-events: none; opacity: .55; }
 
-  main { padding: 16px 14px; }
+  /* ---------- Top bar ---------- */
+  .top { display: flex; align-items: flex-end; justify-content: space-between; padding: 18px 20px 6px; }
+  .top .small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .top h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.6px; margin: 2px 0 0; }
+  .hbtns { display: flex; gap: 8px; }
+  .round { width: 42px; height: 42px; border-radius: 50%; background: var(--card); color: var(--fg); border: 1px solid var(--line); cursor: pointer; display: grid; place-items: center; padding: 0; flex-shrink: 0; }
+  .round:active { transform: scale(.94); }
+  .round.spin svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .search { margin: 10px 16px 6px; position: relative; }
+  .search input { width: 100%; height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); padding: 0 18px 0 46px; font: inherit; font-size: 15px; color: var(--fg); outline: none; }
+  .search svg { position: absolute; left: 16px; top: 14px; color: var(--muted); }
+  .search.hide { display: none; }
+
+  main { padding: 6px 16px 16px; }
   section.view { display: none; }
   section.view.active { display: block; }
 
-  .card { background: var(--panel); border: 2px solid var(--border); border-radius: 18px; box-shadow: 5px 5px 0 var(--shadow); padding: 18px; margin-bottom: 18px; }
+  /* ---------- Cards ---------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
   .card.flat { padding: 4px 16px; }
-  .label { font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
-  .big { font-size: 30px; font-weight: 700; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
-  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; margin: 6px 4px 10px; display: flex; justify-content: space-between; align-items: center; }
-  .section-title .tot { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .card.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .card.primary .muted { color: rgba(255,255,255,.75); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; min-height: 124px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .tile .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; color: var(--fg); }
+  .tile.primary .ic { background: rgba(255,255,255,.2); color: #fff; }
+  .tile .k { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .tile.primary .k { color: rgba(255,255,255,.85); }
+  .tile .v { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .tile .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tile.primary .s { color: rgba(255,255,255,.75); }
 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .tile { background: var(--panel); border: 2px solid var(--border); border-radius: 16px; box-shadow: 4px 4px 0 var(--shadow); padding: 14px; }
-  .tile .k { font-size: 12px; color: var(--muted); font-weight: 500; }
-  .tile .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  .tile .s { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .sectitle { display: flex; justify-content: space-between; align-items: center; margin: 18px 4px 10px; }
+  .sectitle h3 { font-size: 17px; font-weight: 700; margin: 0; }
+  .sectitle .mono { font-size: 12px; color: var(--muted); }
 
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 2px solid var(--border); cursor: pointer; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
   .row:last-child { border-bottom: none; }
+  .row .t { font-size: 15px; font-weight: 600; }
   .row .meta { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
   .amt { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; text-align: right; }
-  .amt.muted { color: var(--muted); font-weight: 500; }
+  .amt .meta { font-weight: 400; }
+  .dot { width: 44px; height: 44px; border-radius: 14px; background: var(--card-2); display: grid; place-items: center; flex-shrink: 0; color: var(--fg); }
 
-  .bar { height: 12px; border-radius: 8px; background: var(--panel-2); border: 2px solid var(--border); overflow: hidden; margin-top: 10px; display: flex; }
-  .bar > span { display: block; height: 100%; border-right: 2px solid var(--border); }
-  .seg-delivered { background: var(--accent); }
-  .seg-transit { background: var(--accent-2); }
-  .seg-remaining { background: var(--ok); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--fg); margin-left: 8px; vertical-align: middle; white-space: nowrap; }
+  .pill.ok { background: var(--success-bg); color: var(--success); }
+  .pill.warn { background: var(--warning-bg); color: var(--warning); }
+  .pill.bad { background: var(--destructive-bg); color: var(--destructive); }
 
-  .chart { display: flex; align-items: flex-end; gap: 10px; height: 150px; padding-top: 10px; border-bottom: 2px solid var(--border); }
+  .bar { height: 8px; border-radius: 8px; background: var(--card-2); overflow: hidden; margin-top: 10px; display: flex; }
+  .bar > span { display: block; height: 100%; }
+  .bar .b1 { background: var(--primary); } .bar .b2 { background: var(--soft-blue); }
+
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 160px; padding-top: 8px; }
   .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-  .chart .fill { width: 100%; background: var(--accent); border: 2px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; min-height: 4px; }
-  .chart .lbl { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .chart .fill { width: 100%; border-radius: 10px; min-height: 6px; background: var(--soft-blue); }
+  .chart .fill.now { background: var(--primary); }
+  .chart .lbl { font-size: 11px; color: var(--muted); margin-top: 8px; }
   .chart .val { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 
-  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--border); background: var(--ok); margin-left: 6px; vertical-align: middle; white-space: nowrap; }
-  .tag.warn { background: var(--warn); }
-  .tag.plain { background: var(--panel); }
+  .btn { width: 100%; margin-top: 14px; height: 52px; border-radius: 999px; border: none; cursor: pointer; background: var(--primary); color: var(--on-primary); font: inherit; font-size: 16px; font-weight: 600; }
+  .btn:active { transform: scale(.98); }
+  .btn.alt { background: var(--card); color: var(--fg); border: 1px solid var(--line); }
+  .btn.danger { background: var(--destructive-bg); color: var(--destructive); }
 
-  .btn { width: 100%; margin-top: 16px; padding: 15px; cursor: pointer; background: var(--accent); color: var(--ink); border: 2px solid var(--border); border-radius: 16px; box-shadow: 4px 4px 0 var(--shadow); font: inherit; font-size: 16px; font-weight: 700; }
-  .btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--shadow); }
-  .btn.alt { background: var(--panel); }
-  .btn.danger { background: var(--accent-2); }
+  /* Skeleton loader */
+  .sk { background: linear-gradient(90deg, var(--card-2) 25%, var(--card) 50%, var(--card-2) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 12px; height: 16px; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .skcard { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
 
-  input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--panel); border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-top: 6px; outline: none; -webkit-appearance: none; appearance: none; }
-  input:focus, select:focus, textarea:focus { box-shadow: 3px 3px 0 var(--shadow); }
+  /* ---------- Forms ---------- */
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 13px 15px; margin-top: 6px; outline: none; -webkit-appearance: none; appearance: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
   label { display: block; font-size: 13px; color: var(--muted); margin-top: 14px; font-weight: 500; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .seg { display: flex; gap: 8px; margin-top: 6px; }
-  .seg button { flex: 1; padding: 10px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; background: var(--panel); color: var(--ink); border: 2px solid var(--border); cursor: pointer; }
-  .seg button.on { background: var(--accent); box-shadow: 3px 3px 0 var(--shadow); }
-  .preview { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--panel-2); border: 2px dashed var(--border); font-size: 14px; line-height: 1.6; }
+  .seg button { flex: 1; padding: 11px 8px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; background: var(--card); color: var(--fg); border: 1px solid var(--line); cursor: pointer; }
+  .seg button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .preview { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--card-2); font-size: 14px; line-height: 1.7; }
   .preview b { font-variant-numeric: tabular-nums; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .divider { height: 1px; background: var(--line); margin: 16px 0; }
+  .shot { width: 100%; border-radius: 16px; border: 1px solid var(--line); margin-top: 10px; }
 
-  .tabbar { position: fixed; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0)); display: flex; justify-content: space-around; gap: 4px; padding: 8px; z-index: 20; background: var(--panel); border: 2px solid var(--border); border-radius: 22px; box-shadow: 5px 5px 0 var(--shadow); }
-  .tab { flex: 1; border: 2px solid transparent; background: transparent; color: var(--ink); font: inherit; font-size: 11px; font-weight: 600; padding: 7px 0; border-radius: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .tab .ico { font-size: 18px; line-height: 1; }
-  .tab.active { background: var(--accent); border-color: var(--border); box-shadow: 2px 2px 0 var(--shadow); }
+  /* ---------- Floating black nav ---------- */
+  .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0)); display: flex; align-items: center; gap: 6px; padding: 8px; background: var(--nav); border-radius: 999px; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .navbtn { width: 56px; height: 56px; border-radius: 50%; border: none; background: transparent; color: var(--nav-fg); display: grid; place-items: center; cursor: pointer; opacity: .75; }
+  .navbtn.active { background: #FFFFFF; color: #0A0A0A; opacity: 1; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  .navbtn .badge { position: absolute; }
+  .fab { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom, 0)); width: 58px; height: 58px; border-radius: 50%; border: none; background: var(--primary); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 25; box-shadow: 0 8px 22px rgba(21,109,255,.4); }
+  .fab:active { transform: scale(.94); }
 
-  .fab { position: fixed; right: 22px; bottom: calc(100px + env(safe-area-inset-bottom, 0)); width: 60px; height: 60px; border-radius: 50%; cursor: pointer; background: var(--accent); color: var(--ink); border: 2px solid var(--border); box-shadow: 4px 4px 0 var(--shadow); font-size: 32px; line-height: 1; display: grid; place-items: center; padding: 0 0 4px; z-index: 25; font-family: inherit; }
-  .fab:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--shadow); }
-
-  .sheet { position: fixed; inset: 0; background: rgba(20,16,40,.35); display: none; z-index: 30; align-items: flex-end; }
+  /* ---------- Sheets / overlays ---------- */
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 30; align-items: flex-end; }
   .sheet.open { display: flex; }
-  .sheet .panel { width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 26px 26px 0 0; padding: 14px 18px calc(26px + env(safe-area-inset-bottom, 0)); background: var(--panel); border: 2px solid var(--border); border-bottom: none; box-shadow: 0 -4px 0 var(--shadow); }
-  .grab { width: 44px; height: 6px; border-radius: 4px; background: var(--border); margin: 0 auto 12px; }
+  .sheet .panel { width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 28px 28px 0 0; padding: 12px 18px calc(26px + env(safe-area-inset-bottom, 0)); background: var(--bg); }
+  .grab { width: 40px; height: 5px; border-radius: 4px; background: var(--line); margin: 0 auto 12px; }
   .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .sheet-head h2 { font-size: 20px; margin: 0 0 8px; }
-  .xbtn { width: 38px; height: 38px; font-size: 16px; font-weight: 700; }
+  .sheet-head h2 { font-size: 21px; margin: 0 0 6px; letter-spacing: -0.3px; }
+  .xbtn { width: 38px; height: 38px; }
 
-  .toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(20px); padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .3s; z-index: 40; background: var(--accent); color: var(--ink); border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--shadow); max-width: 92vw; text-align: center; }
+  .savebar { position: fixed; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom, 0)); height: 52px; border-radius: 999px; background: var(--fg); color: var(--bg); overflow: hidden; z-index: 50; transform: translateY(160%); transition: transform .35s ease; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .savebar.show { transform: none; }
+  .savebar .fillbar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--primary); }
+  .savebar.run .fillbar { animation: fillbar 4s linear forwards; }
+  @keyframes fillbar { to { width: 100%; } }
+  .savebar span { position: relative; }
+
+  .toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%) translateY(-20px); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: all .3s; z-index: 60; background: var(--fg); color: var(--bg); max-width: 92vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .empty { text-align: center; color: var(--muted); padding: 22px 10px; font-size: 14px; }
-  .list-inline { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .shot { width: 100%; border-radius: 14px; border: 2px solid var(--border); margin-top: 10px; }
-  .divider { height: 2px; background: var(--border); margin: 14px 0; border-radius: 2px; }
-  .mini { width: 36px; height: 36px; font-size: 15px; margin-left: 8px; }
+  .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 14px; }
 </style>
 </head>
 <body>
 
-<header>
-  <h1 id="title">Dashboard</h1>
-  <div class="hbtns">
-    <button class="round" id="themeBtn" aria-label="Theme">◐</button>
-    <button class="round" id="syncBtn" aria-label="Refresh">↻</button>
-    <button class="round" id="setupBtn" aria-label="Setup">⚙</button>
+<div class="top">
+  <div>
+    <div class="small mono">Inventory</div>
+    <h1 id="title">Dashboard</h1>
   </div>
-</header>
+  <div class="hbtns">
+    <button class="round" id="themeBtn" aria-label="Theme"></button>
+    <button class="round" id="syncBtn" aria-label="Refresh"></button>
+    <button class="round" id="setupBtn" aria-label="Setup"></button>
+  </div>
+</div>
+
+<div class="search" id="searchWrap">
+  <input id="q" placeholder="Search customer, product or bill">
+</div>
 
 <main>
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-dashboard">
+    <div class="tiles" id="tiles"></div>
+
+    <div class="sectitle"><h3>Delivery trend</h3><span class="mono" id="trendNote"></span></div>
+    <div class="card" id="trend"></div>
+
+    <div class="sectitle"><h3>Stock snapshot</h3></div>
+    <div class="card flat" id="snapshot"></div>
+
+    <div class="sectitle"><h3>Recent deliveries</h3></div>
+    <div class="card flat" id="recent"></div>
+  </section>
+
   <!-- STOCK -->
   <section class="view" id="view-stock">
-    <div class="section-title"><span>Remaining stock</span></div>
+    <div class="sectitle"><h3>Remaining stock</h3></div>
     <div id="stockCards"></div>
-    <div class="section-title"><span>Stock added</span><span class="tot" id="stockLogCount"></span></div>
+    <div class="sectitle"><h3>Stock added</h3><span class="mono" id="stockCount"></span></div>
     <div class="card flat" id="stockLog"></div>
   </section>
 
   <!-- DELIVERIES -->
   <section class="view" id="view-deliveries">
-    <div class="section-title"><span>Deliveries</span><span class="tot" id="delCount"></span></div>
+    <div class="sectitle"><h3>All deliveries</h3><span class="mono" id="delCount"></span></div>
     <div class="card flat" id="deliveryList"></div>
-  </section>
-
-  <!-- DASHBOARD -->
-  <section class="view active" id="view-dashboard">
-    <div class="grid2">
-      <div class="tile"><div class="k">Remaining stock</div><div class="v" id="dRemaining">0</div><div class="s" id="dRemainingS"></div></div>
-      <div class="tile"><div class="k">Delivered stock</div><div class="v" id="dDelivered">0</div><div class="s" id="dDeliveredS"></div></div>
-      <div class="tile"><div class="k">Payment pending</div><div class="v" id="dPending">₹0</div><div class="s" id="dPendingS"></div></div>
-      <div class="tile"><div class="k">Payment received</div><div class="v" id="dReceived">₹0</div><div class="s" id="dReceivedS"></div></div>
-    </div>
-
-    <div class="section-title" style="margin-top:20px"><span>Stock performance</span></div>
-    <div class="card" id="perf"></div>
-
-    <div class="section-title"><span>Sheets delivered per month</span></div>
-    <div class="card" id="monthly"></div>
-
-    <div class="section-title"><span>Payments due</span><span class="tot" id="dueCount"></span></div>
-    <div class="card flat" id="dueList"></div>
   </section>
 
   <!-- PAYMENTS -->
   <section class="view" id="view-payments">
-    <div class="section-title"><span>Payments received</span><span class="tot" id="payCount"></span></div>
+    <div class="sectitle"><h3>Payments due</h3><span class="mono" id="dueCount"></span></div>
+    <div class="card flat" id="dueList"></div>
+
+    <div class="sectitle"><h3>Payments received</h3><span class="mono" id="payCount"></span></div>
     <div class="card flat" id="paymentList"></div>
 
-    <div class="section-title"><span>Bank accounts</span></div>
+    <div class="sectitle"><h3>Bank accounts</h3></div>
     <div class="card flat" id="bankList"></div>
     <button class="btn alt" id="addBankBtn">+ Add bank account</button>
   </section>
 
   <!-- CUSTOMERS -->
   <section class="view" id="view-customers">
-    <div class="section-title"><span>Customers</span><span class="tot" id="custCount"></span></div>
+    <div class="sectitle"><h3>Customers</h3><span class="mono" id="custCount"></span></div>
     <div class="card flat" id="customerList"></div>
     <button class="btn" id="addCustomerBtn">+ Add customer</button>
   </section>
 
   <!-- SETUP -->
   <section class="view" id="view-setup">
-    <div class="section-title"><span>Connection</span></div>
+    <div class="sectitle"><h3>Connection</h3></div>
     <div class="card">
       <label>Apps Script Web App URL</label>
       <input id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
       <div class="hint">Paste the URL from your inventory script deployment. It ends with /exec.</div>
-      <label>Your business name (signed on messages)</label>
-      <input id="bizName" placeholder="e.g. Shree CNC Sheets">
       <button class="btn" id="saveUrlBtn">Save and connect</button>
     </div>
   </section>
 </main>
 
-<button class="fab" id="fab" aria-label="Add">+</button>
+<button class="fab" id="fab" aria-label="Add"></button>
 
-<nav class="tabbar">
-  <button class="tab" data-view="stock"><span class="ico">▦</span>Stock</button>
-  <button class="tab" data-view="deliveries"><span class="ico">➜</span>Deliveries</button>
-  <button class="tab active" data-view="dashboard"><span class="ico">◎</span>Dashboard</button>
-  <button class="tab" data-view="payments"><span class="ico">₹</span>Payments</button>
-  <button class="tab" data-view="customers"><span class="ico">☺</span>Customers</button>
+<nav class="nav" id="nav">
+  <button class="navbtn" data-view="dashboard" aria-label="Dashboard"></button>
+  <button class="navbtn" data-view="stock" aria-label="Stock"></button>
+  <button class="navbtn" data-view="deliveries" aria-label="Deliveries"></button>
+  <button class="navbtn" data-view="payments" aria-label="Payments"></button>
+  <button class="navbtn" data-view="customers" aria-label="Customers"></button>
 </nav>
+
+<div class="savebar" id="saveBar"><div class="fillbar"></div><span id="saveTxt">Saving…</span><span class="mono" id="saveSec">4</span><span>s</span></div>
 
 <div class="sheet" id="sheet">
   <div class="panel">
     <div class="grab"></div>
     <div class="sheet-head">
       <h2 id="sheetTitle"></h2>
-      <button class="round xbtn" id="sheetX" aria-label="Close">✕</button>
+      <button class="round xbtn" id="sheetX" aria-label="Close"></button>
     </div>
     <div id="sheetBody"></div>
   </div>
@@ -235,14 +263,33 @@
 <script>
 /* ============ CONFIG ============ */
 const DEFAULT_SCRIPT_URL = '';
-const LS_KEY = 'inv_script_url';
-const BIZ_KEY = 'inv_biz_name';
-const THEME_KEY = 'inv_theme';
-const DEFAULT_SPB = 25;
-const LOCK_MS = 4000;
+const LS_KEY = 'inv_script_url', THEME_KEY = 'inv_theme';
+const DEFAULT_SPB = 25, LOCK_MS = 4000;
+
+/* ============ ICONS ============ */
+const ICON = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h2"/><path d="M3 10h18"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0"/><path d="M17 11a3 3 0 100-6"/><path d="M22 21a6 6 0 00-4-5.7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  refresh: '<path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/>',
+  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  moon: '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  arrow: '<path d="M7 17L17 7M9 7h8v8"/>',
+  chat: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',
+  check: '<path d="M5 12l4 4L19 7"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+};
+const ico = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 
 /* ============ STATE ============ */
-let S = { products: [], stock: [], customers: [], deliveries: [], payments: [], banks: [] };
+let S = { loaded: false, products: [], stock: [], customers: [], deliveries: [], payments: [], banks: [] };
 
 /* ============ HELPERS ============ */
 const $ = s => document.querySelector(s);
@@ -255,11 +302,10 @@ const nowTime = () => new Date().toTimeString().slice(0, 5);
 const monthKey = d => String(d || '').slice(0, 7);
 const byId = (arr, id) => arr.find(x => String(x.id) === String(id));
 const same = (a, b) => String(a) === String(b);
-const biz = () => localStorage.getItem(BIZ_KEY) || '';
 const fmtDate = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
 const waNumber = m => { let n = String(m || '').replace(/\D/g, ''); if (n.length === 10) n = '91' + n; return n; };
 const delay = ms => new Promise(r => setTimeout(r, ms));
-
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
 const spbOf = pid => num((byId(S.products, pid) || {}).sheets_per_bunch) || DEFAULT_SPB;
 const prodName = pid => (byId(S.products, pid) || {}).name || '—';
 const custOf = id => byId(S.customers, id) || {};
@@ -268,36 +314,58 @@ const bunchText = (sheets, n = DEFAULT_SPB) => {
   const b = Math.floor(sheets / n), r = sheets % n;
   return `${b} bunch${b === 1 ? '' : 'es'}${r ? ' + ' + r + ' sheets' : ''}`;
 };
+const q = () => ($('#q').value || '').trim().toLowerCase();
+const hit = (...vals) => { const t = q(); return !t || vals.join(' ').toLowerCase().includes(t); };
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ============ THEME ============ */
+/* ============ THEME & ICONS ============ */
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem(THEME_KEY, t);
-  $('#themeBtn').textContent = t === 'dark' ? '☀' : '☾';
+  $('#themeBtn').innerHTML = ico(t === 'dark' ? 'sun' : 'moon', 18);
+}
+function paintChrome() {
+  $('#syncBtn').innerHTML = ico('refresh', 18);
+  $('#setupBtn').innerHTML = ico('sliders', 18);
+  $('#fab').innerHTML = ico('plus', 24);
+  $('#sheetX').innerHTML = ico('x', 16);
+  $('#searchWrap').querySelector('input');
+  const navIcons = { dashboard: 'home', stock: 'box', deliveries: 'list', payments: 'wallet', customers: 'users' };
+  document.querySelectorAll('.navbtn').forEach(b => b.innerHTML = ico(navIcons[b.dataset.view], 22));
 }
 
-/* ============ BACKEND + 4-SECOND LOCK ============ */
+/* ============ BACKEND, LOCK & SAVE TIMER ============ */
 const url = () => localStorage.getItem(LS_KEY) || (DEFAULT_SCRIPT_URL.startsWith('https://script.google.com/') ? DEFAULT_SCRIPT_URL : '');
 
 async function api(method, payload) {
   const u = url();
   if (!u) throw new Error('Connect your script in Setup first');
-  if (method === 'GET') return (await fetch(u)).json();
-  return (await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })).json();
+  if (method === 'GET') {
+    // Cache-busting so refresh always gets the latest Sheet data
+    const res = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+    return res.json();
+  }
+  const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  return res.json();
 }
 
 let locked = false;
-// Every save or delete runs here: buttons are disabled for at least 4 seconds,
-// so a double tap can't create a duplicate entry.
+// Every save/delete goes through here. Buttons lock and a 4-second timer shows.
+// A second tap during this time is ignored, so no duplicate entries.
 async function runLocked(fn) {
   if (locked) { toast('Please wait, saving…'); return false; }
   locked = true;
   document.body.classList.add('busy');
+  const bar = $('#saveBar');
+  $('#saveTxt').textContent = 'Saving…';
+  $('#saveSec').textContent = '4';
+  bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('show', 'run');
+  let sec = 4;
+  const iv = setInterval(() => { sec = Math.max(0, sec - 1); $('#saveSec').textContent = sec; }, 1000);
   const start = Date.now();
   let ok = true;
   try { await fn(); }
@@ -305,6 +373,9 @@ async function runLocked(fn) {
   finally {
     const left = LOCK_MS - (Date.now() - start);
     if (left > 0) await delay(left);
+    clearInterval(iv);
+    $('#saveTxt').textContent = ok ? 'Saved' : 'Not saved';
+    setTimeout(() => { bar.classList.remove('run', 'show'); }, 700);
     locked = false;
     document.body.classList.remove('busy');
   }
@@ -316,30 +387,54 @@ async function write(payload) {
   const ok = await runLocked(async () => {
     out = await api('POST', payload);
     if (out.error) throw new Error(out.error);
-    await load();
+    await load(false);
   });
   if (!ok) throw new Error('not saved');
   return out;
 }
 
-async function load() {
+let loading = false;
+function skeletonHTML() {
+  return `<div class="skcard"><div class="sk" style="width:40%"></div><div class="sk" style="width:75%;margin-top:14px"></div><div class="sk" style="width:55%;margin-top:14px"></div></div>
+          <div class="skcard"><div class="sk" style="width:50%"></div><div class="sk" style="width:70%;margin-top:14px"></div></div>`;
+}
+function showSkeleton() {
+  ['#tiles', '#trend', '#snapshot', '#recent', '#stockCards', '#stockLog', '#deliveryList', '#dueList', '#paymentList', '#bankList', '#customerList']
+    .forEach(sel => { const el = $(sel); if (el) el.innerHTML = skeletonHTML(); });
+}
+
+// manual = true when the refresh button is tapped
+async function load(manual = false) {
+  if (loading) return;
+  loading = true;
+  const btn = $('#syncBtn');
+  btn.classList.add('spin');
+  if (manual || !S.loaded) showSkeleton();
   try {
     const d = await api('GET');
     if (!d.products) throw new Error('Wrong script URL. Open Setup and paste the INVENTORY script /exec URL.');
     S.products = d.products || []; S.stock = d.stock || []; S.customers = d.customers || [];
     S.deliveries = d.deliveries || []; S.payments = d.payments || []; S.banks = d.banks || [];
+    S.loaded = true;
     render();
-  } catch (e) { toast(e.message || 'Could not load data'); }
+    if (manual) toast('Synced with Google Sheet');
+  } catch (e) {
+    toast(e.message || 'Could not load data');
+    if (!S.loaded) render();
+  } finally {
+    loading = false;
+    btn.classList.remove('spin');
+  }
 }
 
 /* ============ CALCULATIONS ============ */
 const paidFor = did => S.payments.filter(p => same(p.delivery_id, did)).reduce((s, p) => s + num(p.amount), 0);
 const balanceOf = d => num(d.total) - paidFor(d.id);
 const stockIn = pid => S.stock.filter(s => same(s.product_id, pid)).reduce((t, s) => t + num(s.sheets), 0);
-const sentSheets = (pid, status) => S.deliveries.filter(d => same(d.product_id, pid) && (!status || d.status === status)).reduce((t, d) => t + num(d.sheets), 0);
+const sentSheets = pid => S.deliveries.filter(d => same(d.product_id, pid)).reduce((t, d) => t + num(d.sheets), 0);
 const remainingOf = pid => stockIn(pid) - sentSheets(pid);
 const isOverdue = d => d.due_date && d.due_date < todayISO() && balanceOf(d) > 0;
-const pendingDeliveries = () => S.deliveries.filter(d => balanceOf(d) > 0);
+const openDeliveries = () => S.deliveries.filter(d => balanceOf(d) > 0);
 const bankBalance = bid => {
   const inflow = S.payments.filter(p => same(p.bank_id, bid)).reduce((t, p) => t + num(p.amount), 0);
   const outflow = S.deliveries.filter(d => same(d.charge_bank_id, bid)).reduce((t, d) => t + num(d.delivery_charge), 0);
@@ -347,66 +442,24 @@ const bankBalance = bid => {
 };
 
 /* ============ RENDER ============ */
-function render() { renderStock(); renderDeliveries(); renderDashboard(); renderPayments(); renderCustomers(); }
-
-function renderStock() {
-  $('#stockCards').innerHTML = S.products.map(p => {
-    const rem = remainingOf(p.id), spb = spbOf(p.id), dl = sentSheets(p.id, 'delivered');
-    return `<div class="card">
-      <div style="font-weight:700;font-size:17px">${esc(p.name)}</div>
-      <div class="meta" style="font-size:13px;color:var(--muted)">${esc(p.size || '')} · ${spb} sheets per bunch</div>
-      <div class="big" style="margin-top:12px">${fmtN(rem)} <span style="font-size:15px">sheets</span></div>
-      <div class="hint">${bunchText(Math.max(rem, 0), spb)} in stock · ${bunchText(dl, spb)} delivered</div>
-    </div>`;
-  }).join('') || '<div class="empty">No products found. Check the Products tab in your Sheet.</div>';
-
-  const log = [...S.stock].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  $('#stockLogCount').textContent = log.length ? log.length + ' entries' : '';
-  $('#stockLog').innerHTML = log.length ? log.map(s => `<div class="row" data-act="stock" data-id="${s.id}">
-      <div><div>${esc(prodName(s.product_id))}</div>
-      <div class="meta">${esc(String(s.date).slice(0, 10))} · ${bunchText(num(s.sheets), spbOf(s.product_id))}${s.note ? ' · ' + esc(s.note) : ''}</div></div>
-      <div class="amt">+${fmtN(s.sheets)}</div></div>`).join('')
-    : '<div class="empty">No stock added yet. Tap + to add stock.</div>';
-}
-
-function renderDeliveries() {
-  const list = [...S.deliveries].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  $('#delCount').textContent = list.length ? list.length + ' total' : '';
-  $('#deliveryList').innerHTML = list.length ? list.map(d => {
-    const bal = balanceOf(d), c = custOf(d.customer_id);
-    const pay = bal <= 0 ? '<span class="tag">Paid</span>' : (paidFor(d.id) > 0 ? '<span class="tag warn">Partial</span>' : '<span class="tag warn">Unpaid</span>');
-    return `<div class="row" data-act="delivery" data-id="${d.id}">
-      <div><div>${esc(c.shop_name || c.name || 'Customer')} ${pay}</div>
-      <div class="meta">${esc(String(d.date).slice(0, 10))} · ${esc(prodName(d.product_id))} · ${bunchText(num(d.sheets), spbOf(d.product_id))}</div>
-      <div class="meta">${d.bill_no ? 'Bill ' + esc(d.bill_no) : 'No bill no.'}${d.due_date ? ' · Due ' + esc(d.due_date) : ''}</div></div>
-      <div class="amt">${fmt(d.total)}<div class="meta">Balance ${fmt(bal)}</div></div></div>`;
-  }).join('') : '<div class="empty">No deliveries yet. Tap + to create one.</div>';
+function render() {
+  renderDashboard(); renderStock(); renderDeliveries(); renderPayments(); renderCustomers();
 }
 
 function renderDashboard() {
   const remaining = S.products.reduce((t, p) => t + remainingOf(p.id), 0);
-  const delivered = S.products.reduce((t, p) => t + sentSheets(p.id, 'delivered'), 0);
-  const deliveredBunches = Math.floor(delivered / DEFAULT_SPB);
-  const pending = pendingDeliveries().reduce((t, d) => t + balanceOf(d), 0);
+  const delivered = S.products.reduce((t, p) => t + sentSheets(p.id), 0);
+  const pending = openDeliveries().reduce((t, d) => t + balanceOf(d), 0);
   const received = S.payments.reduce((t, p) => t + num(p.amount), 0);
-  $('#dRemaining').textContent = fmtN(remaining);
-  $('#dRemainingS').textContent = bunchText(Math.max(remaining, 0));
-  $('#dDelivered').textContent = fmtN(deliveredBunches) + ' bunch' + (deliveredBunches === 1 ? '' : 'es');
-  $('#dDeliveredS').textContent = fmtN(delivered) + ' sheets delivered';
-  $('#dPending').textContent = fmt(pending);
-  $('#dPendingS').textContent = pendingDeliveries().length + ' deliveries open';
-  $('#dReceived').textContent = fmt(received);
-  $('#dReceivedS').textContent = S.payments.length + ' payments';
-
-  $('#perf').innerHTML = S.products.map(p => {
-    const inS = stockIn(p.id) || 1;
-    const del = sentSheets(p.id, 'delivered'), rem = Math.max(0, remainingOf(p.id));
-    const pc = v => Math.min(100, (v / inS) * 100).toFixed(1);
-    return `<div style="margin-bottom:16px">
-      <div class="list-inline"><span style="font-weight:700">${esc(p.name)}</span><span class="amt">${fmtN(stockIn(p.id))} in</span></div>
-      <div class="bar"><span class="seg-delivered" style="width:${pc(del)}%"></span><span class="seg-remaining" style="width:${pc(rem)}%"></span></div>
-      <div class="hint">Delivered ${fmtN(del)} · Remaining ${fmtN(rem)}</div></div>`;
-  }).join('') || '<div class="empty">No products found</div>';
+  $('#tiles').innerHTML = `
+    <div class="tile primary"><div class="ic">${ico('box', 20)}</div>
+      <div><div class="k">Remaining stock</div><div class="v">${fmtN(remaining)}</div><div class="s">${bunchText(Math.max(remaining, 0))}</div></div></div>
+    <div class="tile"><div class="ic">${ico('check', 20)}</div>
+      <div><div class="k">Delivered</div><div class="v">${fmtN(Math.floor(delivered / DEFAULT_SPB))}</div><div class="s">${bunchText(delivered)}</div></div></div>
+    <div class="tile"><div class="ic">${ico('wallet', 20)}</div>
+      <div><div class="k">Payment pending</div><div class="v">${fmt(pending)}</div><div class="s">${openDeliveries().length} open deliveries</div></div></div>
+    <div class="tile"><div class="ic">${ico('arrow', 20)}</div>
+      <div><div class="k">Payment received</div><div class="v">${fmt(received)}</div><div class="s">${S.payments.length} payments</div></div></div>`;
 
   const months = [], now = new Date();
   for (let i = 5; i >= 0; i--) {
@@ -415,50 +468,106 @@ function renderDashboard() {
   }
   const vals = months.map(m => S.deliveries.filter(d => monthKey(d.date) === m.key).reduce((t, d) => t + num(d.sheets), 0));
   const maxV = Math.max(1, ...vals);
-  $('#monthly').innerHTML = `<div class="chart">${months.map((m, i) => `
+  $('#trendNote').textContent = 'sheets / month';
+  $('#trend').innerHTML = `<div class="chart">${months.map((m, i) => `
     <div class="col"><div class="val">${vals[i] ? fmtN(vals[i]) : ''}</div>
-      <div class="fill" style="height:${(vals[i] / maxV) * 100}%"></div>
-      <div class="lbl">${m.label}</div></div>`).join('')}</div>`;
+      <div class="fill ${i === months.length - 1 ? 'now' : ''}" style="height:${(vals[i] / maxV) * 100}%"></div>
+      <div class="lbl">${m.label}</div></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:var(--primary)"></i>This month</span><span><i style="background:var(--soft-blue)"></i>Earlier</span></div>`;
 
-  const due = pendingDeliveries().sort((a, b) => String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')));
+  $('#snapshot').innerHTML = S.products.map(p => {
+    const rem = Math.max(0, remainingOf(p.id));
+    return `<div class="row" style="cursor:default">
+      <div style="display:flex;gap:12px;align-items:center"><div class="dot">${ico('box', 20)}</div>
+      <div><div class="t">${esc(p.name)}</div><div class="meta mono">${spbOf(p.id)} sheets / bunch</div></div></div>
+      <div class="amt">${fmtN(rem)}<div class="meta">${bunchText(rem, spbOf(p.id))}</div></div></div>`;
+  }).join('') || '<div class="empty">No products found</div>';
+
+  const recent = [...S.deliveries].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4);
+  $('#recent').innerHTML = recent.length ? recent.map(d => deliveryRow(d)).join('') : '<div class="empty">No deliveries yet</div>';
+}
+
+function deliveryRow(d) {
+  const c = custOf(d.customer_id), bal = balanceOf(d);
+  const st = bal <= 0 ? '<span class="pill ok">Paid</span>' : paidFor(d.id) > 0 ? '<span class="pill warn">Partial</span>' : '<span class="pill bad">Unpaid</span>';
+  return `<div class="row" data-act="delivery" data-id="${d.id}">
+    <div><div class="t">${esc(c.shop_name || c.name || 'Customer')}${st}</div>
+    <div class="meta">${esc(fmtDate(d.date))} · ${esc(prodName(d.product_id))} · ${bunchText(num(d.sheets), spbOf(d.product_id))}</div>
+    <div class="meta">${d.bill_no ? 'Bill ' + esc(d.bill_no) : 'No bill no.'}${d.due_date ? ' · Due ' + esc(fmtDate(d.due_date)) : ''}</div></div>
+    <div class="amt">${fmt(d.total)}<div class="meta">Balance ${fmt(bal)}</div></div></div>`;
+}
+
+function renderStock() {
+  $('#stockCards').innerHTML = S.products.map(p => {
+    const rem = remainingOf(p.id), spb = spbOf(p.id);
+    return `<div class="card primary">
+      <div class="muted mono" style="font-size:12px">${esc(p.size || '')} · ${spb} sheets / bunch</div>
+      <div style="font-size:18px;font-weight:700;margin-top:6px">${esc(p.name)}</div>
+      <div style="font-size:34px;font-weight:700;letter-spacing:-0.8px;margin-top:12px;font-variant-numeric:tabular-nums">${fmtN(rem)} <span style="font-size:15px;font-weight:500">sheets</span></div>
+      <div class="muted" style="font-size:13px;margin-top:4px">${bunchText(Math.max(rem, 0), spb)} in stock · ${bunchText(sentSheets(p.id), spb)} delivered</div>
+    </div>`;
+  }).join('') || '<div class="empty">No products found. Check the Products tab in your Sheet.</div>';
+
+  const log = [...S.stock].filter(s => hit(prodName(s.product_id), s.note, s.date))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  $('#stockCount').textContent = log.length ? log.length + ' entries' : '';
+  $('#stockLog').innerHTML = log.length ? log.map(s => `<div class="row" data-act="stock" data-id="${s.id}">
+      <div><div class="t">${esc(prodName(s.product_id))}</div>
+      <div class="meta">${esc(fmtDate(s.date))} · ${bunchText(num(s.sheets), spbOf(s.product_id))}${s.note ? ' · ' + esc(s.note) : ''}</div></div>
+      <div class="amt">+${fmtN(s.sheets)}</div></div>`).join('')
+    : '<div class="empty">No stock entries match. Tap + to add stock.</div>';
+}
+
+function renderDeliveries() {
+  const list = [...S.deliveries].filter(d => hit(custOf(d.customer_id).shop_name, custOf(d.customer_id).name, d.bill_no, prodName(d.product_id)))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  $('#delCount').textContent = list.length ? list.length + ' total' : '';
+  $('#deliveryList').innerHTML = list.length ? list.map(deliveryRow).join('') : '<div class="empty">No deliveries match. Tap + to create one.</div>';
+}
+
+function renderPayments() {
+  const due = openDeliveries().filter(d => hit(custOf(d.customer_id).shop_name, custOf(d.customer_id).name, d.bill_no))
+    .sort((a, b) => String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')));
   $('#dueCount').textContent = due.length ? due.length + ' open' : '';
   $('#dueList').innerHTML = due.length ? due.map(d => {
     const c = custOf(d.customer_id);
     return `<div class="row" data-act="delivery" data-id="${d.id}">
-      <div><div>${esc(c.shop_name || c.name || 'Customer')}${isOverdue(d) ? ' <span class="tag warn">Overdue</span>' : ''}</div>
-      <div class="meta">Due ${esc(d.due_date || 'not set')}${d.bill_no ? ' · Bill ' + esc(d.bill_no) : ''}</div></div>
-      <div style="display:flex;align-items:center"><div class="amt">${fmt(balanceOf(d))}</div>
-      <button class="round mini" data-act="wa" data-id="${d.id}" aria-label="WhatsApp reminder">💬</button></div></div>`;
+      <div><div class="t">${esc(c.shop_name || c.name || 'Customer')}${isOverdue(d) ? '<span class="pill bad">Overdue</span>' : ''}</div>
+      <div class="meta">Due ${esc(d.due_date ? fmtDate(d.due_date) : 'not set')}${d.bill_no ? ' · Bill ' + esc(d.bill_no) : ''}</div></div>
+      <div style="display:flex;align-items:center;gap:8px"><div class="amt">${fmt(balanceOf(d))}</div>
+      <button class="round" style="width:38px;height:38px" data-act="wa" data-id="${d.id}" aria-label="WhatsApp reminder">${ico('chat', 17)}</button></div></div>`;
   }).join('') : '<div class="empty">No payments pending</div>';
-}
 
-function renderPayments() {
-  const list = [...S.payments].sort((a, b) => (String(b.date) + String(b.time)).localeCompare(String(a.date) + String(a.time)));
+  const list = [...S.payments].filter(p => hit(custOf(p.customer_id).shop_name, custOf(p.customer_id).name, p.txn_id))
+    .sort((a, b) => (String(b.date) + String(b.time)).localeCompare(String(a.date) + String(a.time)));
   $('#payCount').textContent = list.length ? list.length + ' total' : '';
   $('#paymentList').innerHTML = list.length ? list.map(p => {
     const c = custOf(p.customer_id);
     const where = p.mode === 'online' ? esc(bankOf(p.bank_id).name || 'Bank') : 'Cash';
     return `<div class="row" data-act="payment" data-id="${p.id}">
-      <div><div>${esc(c.shop_name || c.name || 'Customer')}${p.delivery_id ? '' : ' <span class="tag plain">Advance</span>'}</div>
-      <div class="meta">${esc(String(p.date).slice(0, 10))} ${esc(p.time || '')} · ${where}${p.txn_id ? ' · Txn ' + esc(p.txn_id) : ''}</div></div>
+      <div><div class="t">${esc(c.shop_name || c.name || 'Customer')}${p.delivery_id ? '' : '<span class="pill">Advance</span>'}</div>
+      <div class="meta">${esc(fmtDate(p.date))} ${esc(p.time || '')} · ${where}${p.txn_id ? ' · Txn ' + esc(p.txn_id) : ''}</div></div>
       <div class="amt">${fmt(p.amount)}</div></div>`;
   }).join('') : '<div class="empty">No payments recorded yet</div>';
 
   $('#bankList').innerHTML = S.banks.length ? S.banks.map(b => `<div class="row" data-act="bank" data-id="${b.id}">
-      <div><div>${esc(b.name)}</div><div class="meta">${esc(b.bank_name || '')}</div></div>
+      <div style="display:flex;gap:12px;align-items:center"><div class="dot">${ico('wallet', 20)}</div>
+      <div><div class="t">${esc(b.name)}</div><div class="meta">${esc(b.bank_name || '')}</div></div></div>
       <div class="amt">${fmt(bankBalance(b.id))}</div></div>`).join('')
     : '<div class="empty">Add your bank accounts to track where each payment lands.</div>';
 }
 
 function renderCustomers() {
-  $('#custCount').textContent = S.customers.length ? S.customers.length + ' customers' : '';
-  $('#customerList').innerHTML = S.customers.length ? S.customers.map(c => {
+  const list = S.customers.filter(c => hit(c.name, c.shop_name, c.mobile, c.location));
+  $('#custCount').textContent = list.length ? list.length + ' customers' : '';
+  $('#customerList').innerHTML = list.length ? list.map(c => {
     const due = S.deliveries.filter(d => same(d.customer_id, c.id)).reduce((t, d) => t + balanceOf(d), 0);
     return `<div class="row" data-act="customer" data-id="${c.id}">
-      <div><div>${esc(c.shop_name || c.name)}</div>
+      <div style="display:flex;gap:12px;align-items:center"><div class="dot">${ico('users', 20)}</div>
+      <div><div class="t">${esc(c.shop_name || c.name)}</div>
       <div class="meta">${esc(c.name)} · ${esc(c.mobile || 'no mobile')}</div>
-      <div class="meta">${esc(c.location || '')}</div></div>
-      <div class="amt">${due > 0 ? fmt(due) + '<div class="meta">due</div>' : '<span class="tag">Clear</span>'}</div></div>`;
+      <div class="meta">${esc(c.location || '')}</div></div></div>
+      <div class="amt">${due > 0 ? fmt(due) + '<div class="meta">due</div>' : '<span class="pill ok">Clear</span>'}</div></div>`;
   }).join('') : '<div class="empty">No customers yet. Add your first customer.</div>';
 }
 
@@ -469,7 +578,7 @@ function openSheet(title, html) {
   $('#sheet').classList.add('open');
 }
 function closeSheet() { $('#sheet').classList.remove('open'); }
-$('#sheetX').onclick = closeSheet;
+$('#sheetX').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 const opts = (list, vk, lk, sel) => list.map(x => `<option value="${esc(x[vk])}" ${same(x[vk], sel) ? 'selected' : ''}>${esc(x[lk])}</option>`).join('');
 function segBind(sel, onPick) {
@@ -496,6 +605,7 @@ function stockForm(s = {}) {
     ${s.id ? '<button class="btn danger" id="delStock">Delete entry</button>' : ''}`;
 }
 function bindStock(id) {
+  const rid = uid();
   const calc = () => {
     const spb = spbOf($('#f_prod').value);
     const sheets = num($('#f_bun').value) * spb + num($('#f_loose').value);
@@ -506,7 +616,7 @@ function bindStock(id) {
   $('#saveStock').onclick = async () => {
     const sheets = calc();
     if (!sheets) return toast('Enter bunches or sheets');
-    const data = { product_id: $('#f_prod').value, bunches: num($('#f_bun').value), loose_sheets: num($('#f_loose').value), sheets, date: $('#f_date').value, note: $('#f_note').value.trim() };
+    const data = { product_id: $('#f_prod').value, bunches: num($('#f_bun').value), loose_sheets: num($('#f_loose').value), sheets, date: $('#f_date').value, note: $('#f_note').value.trim(), req_id: rid };
     try {
       if (id) await write({ action: 'update', sheet: 'Stock', id, data }); else await write({ action: 'add', sheet: 'Stock', data });
       closeSheet(); toast('Stock saved');
@@ -531,10 +641,11 @@ function customerForm(c = {}) {
     ${c.id ? '<button class="btn danger" id="delCust">Delete customer</button>' : ''}`;
 }
 function bindCustomer(id) {
+  const rid = uid();
   $('#saveCust').onclick = async () => {
     const name = $('#f_name').value.trim();
     if (!name) return toast('Enter the customer name');
-    const data = { name, mobile: $('#f_mob').value.trim(), shop_name: $('#f_shop').value.trim(), location: $('#f_loc').value.trim() };
+    const data = { name, mobile: $('#f_mob').value.trim(), shop_name: $('#f_shop').value.trim(), location: $('#f_loc').value.trim(), req_id: rid };
     try {
       if (id) await write({ action: 'update', sheet: 'Customers', id, data }); else await write({ action: 'add', sheet: 'Customers', data });
       closeSheet(); toast('Customer saved');
@@ -565,7 +676,7 @@ function deliveryForm(d = {}) {
     <select id="f_cust">${S.customers.length ? custOpts : '<option value="">Add a customer first</option>'}</select>
     <div class="two">
       <div><label>Delivery date</label><input id="f_date" type="date" value="${esc(String(d.date || todayISO()).slice(0, 10))}"></div>
-      <div><label>Due date</label><input id="f_due" type="date" value="${esc(d.due_date || '')}"></div>
+      <div><label>Due date</label><input id="f_due" type="date" value="${esc(d.due_date ? String(d.due_date).slice(0, 10) : '')}"></div>
     </div>
     <label>Product</label>
     <select id="f_prod">${opts(S.products.map(p => ({ v: p.id, l: p.name })), 'v', 'l', pid)}</select>
@@ -577,19 +688,18 @@ function deliveryForm(d = {}) {
       <div><label>Rate per sheet (₹)</label><input id="f_rate" type="number" inputmode="decimal" min="0" value="${d.rate ?? ''}" placeholder="0"></div>
       <div><label>Bill number</label><input id="f_bill" value="${esc(d.bill_no || '')}" placeholder="Optional"></div>
     </div>
-
     <label>Delivery via</label>
     <div class="seg" id="f_viaSeg">
       <button type="button" class="${(d.via || 'own') === 'own' ? 'on' : ''}" data-v="own">Own vehicle</button>
-      <button type="button" class="${d.via === 'logistics' ? 'on' : ''}" data-v="logistics">Logistics (Porter etc.)</button>
+      <button type="button" class="${d.via === 'logistics' ? 'on' : ''}" data-v="logistics">Logistics</button>
     </div>
     <div class="two">
       <div><label>Delivery charge (₹)</label><input id="f_charge" type="number" inputmode="decimal" min="0" value="${d.delivery_charge ?? ''}" placeholder="0"></div>
-      <div><label>Charge paid from bank</label><select id="f_chBank">${chBankOpts}</select></div>
+      <div><label>Charge paid from</label><select id="f_chBank">${chBankOpts}</select></div>
     </div>
     <label>Did the customer pay the delivery charge?</label>
     <div class="seg" id="f_payDelSeg">
-      <button type="button" class="${(d.customer_pays_delivery || 'no') === 'yes' ? 'on' : ''}" data-v="yes">Yes, added to bill</button>
+      <button type="button" class="${(d.customer_pays_delivery || 'no') === 'yes' ? 'on' : ''}" data-v="yes">Yes, in bill</button>
       <button type="button" class="${(d.customer_pays_delivery || 'no') === 'no' ? 'on' : ''}" data-v="no">No, we paid</button>
     </div>
 
@@ -597,7 +707,7 @@ function deliveryForm(d = {}) {
     <div class="divider"></div>
     <label>Payment received during delivery</label>
     <div class="seg" id="f_payModeSeg">
-      <button type="button" class="on" data-v="none">No payment now</button>
+      <button type="button" class="on" data-v="none">No payment</button>
       <button type="button" data-v="cash">Cash</button>
       <button type="button" data-v="online">Online</button>
     </div>
@@ -620,6 +730,7 @@ function deliveryForm(d = {}) {
 }
 
 function bindDelivery(id) {
+  const rid = uid();
   let via = document.querySelector('#f_viaSeg .on').dataset.v;
   let payDel = document.querySelector('#f_payDelSeg .on').dataset.v;
   let payMode = 'none';
@@ -631,10 +742,10 @@ function bindDelivery(id) {
     const charge = num($('#f_charge').value);
     const total = sheetAmt + (payDel === 'yes' ? charge : 0);
     const avail = remainingOf(pid) + (id ? num((byId(S.deliveries, id) || {}).sheets) : 0);
-    const warn = sheets > avail ? `<br><span class="tag warn">Only ${fmtN(avail)} sheets in stock</span>` : '';
+    const warn = sheets > avail ? `<br><span class="pill warn">Only ${fmtN(avail)} sheets in stock</span>` : '';
     $('#delPreview').innerHTML = `Sheets: <b>${fmtN(sheets)}</b> (${bunchText(sheets, spb)})<br>
       Sheet amount: <b>${fmt(sheetAmt)}</b><br>
-      Delivery charge added to bill: <b>${fmt(payDel === 'yes' ? charge : 0)}</b><br>
+      Delivery charge in bill: <b>${fmt(payDel === 'yes' ? charge : 0)}</b><br>
       Bill total: <b>${fmt(total)}</b>${warn}`;
     return { sheets, total, charge, pid };
   };
@@ -647,7 +758,6 @@ function bindDelivery(id) {
     $('#onlineBox').style.display = v === 'online' ? 'block' : 'none';
     if (v !== 'none' && !$('#f_recv').value) $('#f_recv').value = Math.round(calc().total) || '';
   });
-
   ['#f_prod', '#f_bun', '#f_loose', '#f_rate', '#f_charge'].forEach(s => $(s).addEventListener('input', calc));
   calc();
 
@@ -666,7 +776,7 @@ function bindDelivery(id) {
       customer_id: $('#f_cust').value, product_id: pid, date: $('#f_date').value, due_date: $('#f_due').value,
       bunches: num($('#f_bun').value), loose_sheets: num($('#f_loose').value), sheets,
       rate: num($('#f_rate').value), total, bill_no: $('#f_bill').value.trim(), via,
-      delivery_charge: charge, charge_bank_id: $('#f_chBank').value, customer_pays_delivery: payDel, status: 'delivered'
+      delivery_charge: charge, charge_bank_id: $('#f_chBank').value, customer_pays_delivery: payDel, status: 'delivered', req_id: rid
     };
     let newId = id;
     const ok = await runLocked(async () => {
@@ -681,12 +791,12 @@ function bindDelivery(id) {
           const p = await api('POST', { action: 'add', sheet: 'Payments', data: {
             date: $('#f_recvDate').value, time: nowTime(), customer_id: data.customer_id, delivery_id: newId,
             amount: recv, mode: payMode, bank_id: payMode === 'online' ? $('#f_recvBank').value : '',
-            txn_id: payMode === 'online' ? $('#f_recvTxn').value.trim() : '', screenshot_url: ''
+            txn_id: payMode === 'online' ? $('#f_recvTxn').value.trim() : '', screenshot_url: '', req_id: rid + '-pay'
           }});
           if (p.error) throw new Error(p.error);
         }
       }
-      await load();
+      await load(false);
     });
     if (!ok) return;
     closeSheet(); toast('Delivery saved');
@@ -697,13 +807,6 @@ function bindDelivery(id) {
     if (!confirm('Delete this delivery? Its payments stay in the Sheet.')) return;
     try { await write({ action: 'delete', sheet: 'Deliveries', id }); closeSheet(); toast('Deleted'); } catch (e) {}
   };
-}
-
-function segBind(sel, onPick) {
-  document.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
-    document.querySelectorAll(sel + ' button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on'); onPick(b.dataset.v);
-  });
 }
 
 function addDelivery() {
@@ -717,24 +820,25 @@ function openDelivery(id) {
   if (!d) return;
   const c = custOf(d.customer_id), bal = balanceOf(d);
   const pays = S.payments.filter(p => same(p.delivery_id, id)).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-  const payRows = pays.length ? pays.map(p => `<div class="row" style="cursor:default"><div><div>${fmt(p.amount)} · ${p.mode === 'online' ? 'Online' : 'Cash'}</div>
-      <div class="meta">${esc(String(p.date).slice(0, 10))} ${esc(p.time || '')}${p.mode === 'online' ? ' · ' + esc(bankOf(p.bank_id).name || '') : ''}${p.txn_id ? ' · Txn ' + esc(p.txn_id) : ''}</div></div>
-      <button class="round mini" data-act="payment" data-id="${p.id}" aria-label="Open payment">›</button></div>`).join('') : '<div class="hint">No payments yet</div>';
+  const payRows = pays.length ? pays.map(p => `<div class="row" data-act="payment" data-id="${p.id}">
+      <div><div class="t">${fmt(p.amount)} · ${p.mode === 'online' ? 'Online' : 'Cash'}</div>
+      <div class="meta">${esc(fmtDate(p.date))} ${esc(p.time || '')}${p.mode === 'online' ? ' · ' + esc(bankOf(p.bank_id).name || '') : ''}${p.txn_id ? ' · Txn ' + esc(p.txn_id) : ''}</div></div>
+      <div class="meta">›</div></div>`).join('') : '<div class="hint">No payments yet</div>';
   openSheet('Delivery', `
     <div class="card" style="margin:0 0 14px">
-      <div style="font-weight:700;font-size:17px">${esc(c.shop_name || c.name || 'Customer')}</div>
+      <div style="font-size:18px;font-weight:700">${esc(c.shop_name || c.name || 'Customer')}</div>
       <div class="meta" style="color:var(--muted);font-size:13px">${esc(c.name || '')} · ${esc(c.mobile || '')} · ${esc(c.location || '')}</div>
       <div class="divider"></div>
-      <div class="list-inline"><span>${esc(prodName(d.product_id))}</span><span class="amt">${fmtN(d.sheets)} sheets</span></div>
-      <div class="hint">${bunchText(num(d.sheets), spbOf(d.product_id))} · ${esc(String(d.date).slice(0, 10))}</div>
-      <div class="hint">Bill ${esc(d.bill_no || 'not entered')} · Due ${esc(d.due_date || 'not set')} · ${d.via === 'logistics' ? 'Logistics' : 'Own vehicle'}</div>
+      <div class="list-inline" style="display:flex;justify-content:space-between"><span>${esc(prodName(d.product_id))}</span><span class="amt">${fmtN(d.sheets)} sheets</span></div>
+      <div class="hint">${bunchText(num(d.sheets), spbOf(d.product_id))} · ${esc(fmtDate(d.date))}</div>
+      <div class="hint">Bill ${esc(d.bill_no || 'not entered')} · Due ${esc(d.due_date ? fmtDate(d.due_date) : 'not set')} · ${d.via === 'logistics' ? 'Logistics' : 'Own vehicle'}</div>
       <div class="divider"></div>
-      <div class="list-inline"><span>Bill total</span><span class="amt">${fmt(d.total)}</span></div>
-      <div class="list-inline"><span>Received</span><span class="amt">${fmt(paidFor(id))}</span></div>
-      <div class="list-inline"><span><b>Balance</b></span><span class="amt">${fmt(bal)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Bill total</span><span class="amt">${fmt(d.total)}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Received</span><span class="amt">${fmt(paidFor(id))}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px"><b>Balance</b><span class="amt">${fmt(bal)}</span></div>
       ${num(d.delivery_charge) ? `<div class="hint">Delivery charge ${fmt(d.delivery_charge)} · ${d.customer_pays_delivery === 'yes' ? 'customer paid' : 'we paid'}${d.charge_bank_id ? ' from ' + esc(bankOf(d.charge_bank_id).name || 'bank') : ''}</div>` : ''}
     </div>
-    <div class="section-title"><span>Payments</span></div>
+    <div class="sectitle" style="margin-top:4px"><h3>Payments on this delivery</h3></div>
     <div class="card flat">${payRows}</div>
     ${bal > 0 ? `<button class="btn" data-act="recpay" data-id="${id}">Record payment</button>` : ''}
     <button class="btn alt" data-act="bill" data-id="${id}">Share bill on WhatsApp</button>
@@ -767,7 +871,6 @@ function billText(d, lang) {
     `સ્થિતિ: ${st}`,
     bal > 0 && d.due_date ? `ચુકવણીની છેલ્લી તારીખ: ${fmtDate(d.due_date)}` : '',
     'આભાર.',
-    biz() ? '— ' + biz() : ''
   ].filter(Boolean).join('\n');
   return [
     `Hello ${c.name || ''},`,
@@ -784,7 +887,6 @@ function billText(d, lang) {
     `Status: ${st}`,
     bal > 0 && d.due_date ? `Please pay by: ${fmtDate(d.due_date)}` : '',
     'Thank you.',
-    biz() ? '— ' + biz() : ''
   ].filter(Boolean).join('\n');
 }
 
@@ -822,14 +924,12 @@ const TEMPLATES = {
     `${c.shop_name ? c.shop_name + ' માટે ' : ''}${prodName(d.product_id)} ${d.bill_no ? 'ના બિલ નં. ' + d.bill_no + ' ' : 'ની ડિલિવરી '}(તા. ${fmtDate(d.date)}) ની બાકી રકમ ${fmt(bal)} છે.`,
     d.due_date ? `કૃપા કરીને ${fmtDate(d.due_date)} સુધીમાં ચુકવણી કરશો.` : 'કૃપા કરીને જલ્દી ચુકવણી કરશો.',
     'આભાર.',
-    biz() ? '— ' + biz() : ''
   ].filter(Boolean).join('\n'),
   en: (c, d, bal) => [
     `Hello ${c.name || ''},`,
     `This is a gentle reminder that ${fmt(bal)} is pending for ${c.shop_name ? c.shop_name + ' ' : ''}${prodName(d.product_id)}${d.bill_no ? ' (bill no. ' + d.bill_no + ')' : ''}, delivered on ${fmtDate(d.date)}.`,
     d.due_date ? `Kindly complete the payment by ${fmtDate(d.due_date)}.` : 'Kindly complete the payment at your earliest convenience.',
     'Thank you.',
-    biz() ? '— ' + biz() : ''
   ].filter(Boolean).join('\n')
 };
 
@@ -876,7 +976,7 @@ async function compressImage(file) {
 function paymentForm(customerId, deliveryId) {
   const cust = customerId || (S.customers[0] || {}).id;
   const dels = S.deliveries.filter(d => same(d.customer_id, cust) && balanceOf(d) > 0);
-  const delOpts = `<option value="">Advance / unallocated</option>` + dels.map(d => `<option value="${d.id}" ${same(d.id, deliveryId) ? 'selected' : ''}>${esc(d.bill_no ? 'Bill ' + d.bill_no : 'Delivery ' + String(d.date).slice(0, 10))} · balance ${fmt(balanceOf(d))}</option>`).join('');
+  const delOpts = `<option value="">Advance / not linked to a bill</option>` + dels.map(d => `<option value="${d.id}" ${same(d.id, deliveryId) ? 'selected' : ''}>${esc(d.bill_no ? 'Bill ' + d.bill_no : 'Delivery ' + fmtDate(d.date))} · balance ${fmt(balanceOf(d))}</option>`).join('');
   const bankOptsHtml = S.banks.length ? opts(S.banks.map(b => ({ v: b.id, l: b.name })), 'v', 'l', '') : '';
   return `
     <label>Customer</label>
@@ -900,11 +1000,12 @@ function paymentForm(customerId, deliveryId) {
       <label>Payment screenshot</label><input id="f_pshot" type="file" accept="image/*">
       <img id="shotPreview" class="shot" style="display:none" alt="">
     </div>
-    <div class="hint">Enter less than the balance for a partial payment. The remaining balance stays open.</div>
+    <div class="hint">Enter less than the balance for a partial payment. The rest stays open on that bill.</div>
     <button class="btn" id="savePay">Save payment</button>`;
 }
 
 function bindPayment(customerId) {
+  const rid = uid();
   let mode = 'cash';
   segBind('#f_modeSeg', v => { mode = v; $('#onlineBox').style.display = v === 'online' ? 'block' : 'none'; });
   $('#f_pcust').onchange = () => { openSheet('Record payment', paymentForm($('#f_pcust').value, null)); bindPayment($('#f_pcust').value); };
@@ -931,10 +1032,10 @@ function bindPayment(customerId) {
       const r = await api('POST', { action: 'add', sheet: 'Payments', data: {
         date: $('#f_pdate').value, time: $('#f_ptime').value, customer_id: $('#f_pcust').value,
         delivery_id: delId, amount, mode, bank_id: mode === 'online' ? $('#f_pbank').value : '',
-        txn_id: mode === 'online' ? $('#f_ptxn').value.trim() : '', screenshot_url: shotUrl
+        txn_id: mode === 'online' ? $('#f_ptxn').value.trim() : '', screenshot_url: shotUrl, req_id: rid
       }});
       if (r.error) throw new Error(r.error);
-      await load();
+      await load(false);
     });
     if (ok) { closeSheet(); toast('Payment recorded'); }
   };
@@ -950,16 +1051,26 @@ function openPayment(id) {
   const p = byId(S.payments, id);
   if (!p) return;
   const c = custOf(p.customer_id);
+  const cDels = S.deliveries.filter(d => same(d.customer_id, p.customer_id));
+  const linkOpts = `<option value="">Advance / not linked to a bill</option>` + cDels.map(d => `<option value="${d.id}" ${same(d.id, p.delivery_id) ? 'selected' : ''}>${esc(d.bill_no ? 'Bill ' + d.bill_no : 'Delivery ' + fmtDate(d.date))} · total ${fmt(d.total)}</option>`).join('');
   openSheet('Payment', `
     <div class="card" style="margin:0 0 14px">
-      <div style="font-weight:700;font-size:17px">${fmt(p.amount)}</div>
+      <div style="font-size:20px;font-weight:700">${fmt(p.amount)}</div>
       <div class="meta" style="color:var(--muted);font-size:13px">${esc(c.shop_name || c.name || '')}</div>
       <div class="divider"></div>
-      <div class="hint">${esc(String(p.date).slice(0, 10))} at ${esc(p.time || '—')} · ${p.mode === 'online' ? 'Online' : 'Cash'}</div>
+      <div class="hint">${esc(fmtDate(p.date))} at ${esc(p.time || '—')} · ${p.mode === 'online' ? 'Online' : 'Cash'}</div>
       ${p.mode === 'online' ? `<div class="hint">Received in ${esc(bankOf(p.bank_id).name || 'bank')}${p.txn_id ? ' · Txn ' + esc(p.txn_id) : ''}</div>` : ''}
       ${p.screenshot_url ? `<img class="shot" src="${esc(p.screenshot_url)}" alt="Payment screenshot">` : ''}
     </div>
+    <label>Linked to bill</label>
+    <select id="f_link">${linkOpts}</select>
+    <div class="hint">If this payment was attached to the wrong bill, choose the correct one and save.</div>
+    <button class="btn" id="saveLink">Save link</button>
     <button class="btn danger" id="delPay">Delete payment</button>`);
+  $('#saveLink').onclick = async () => {
+    const newLink = $('#f_link').value;
+    try { await write({ action: 'update', sheet: 'Payments', id, data: { delivery_id: newLink } }); closeSheet(); toast('Link updated'); } catch (e) {}
+  };
   $('#delPay').onclick = async () => {
     if (!confirm('Delete this payment?')) return;
     try { await write({ action: 'delete', sheet: 'Payments', id }); closeSheet(); toast('Deleted'); } catch (e) {}
@@ -980,15 +1091,16 @@ function bankLedger(bid) {
   const ins = S.payments.filter(p => same(p.bank_id, bid)).map(p => ({ date: p.date, time: p.time, amt: num(p.amount), txt: 'Received' + (p.txn_id ? ' · Txn ' + p.txn_id : '') }));
   const outs = S.deliveries.filter(d => same(d.charge_bank_id, bid) && num(d.delivery_charge) > 0).map(d => ({ date: d.date, time: '', amt: -num(d.delivery_charge), txt: 'Delivery charge' }));
   const rows = [...ins, ...outs].sort((a, b) => (String(b.date) + String(b.time)).localeCompare(String(a.date) + String(a.time)));
-  return rows.length ? rows.map(r => `<div class="row" style="cursor:default"><div><div>${esc(r.txt)}</div>
-    <div class="meta">${esc(String(r.date).slice(0, 10))} ${esc(r.time || '')}</div></div>
-    <div class="amt ${r.amt < 0 ? 'muted' : ''}">${r.amt < 0 ? '−' : '+'}${fmt(Math.abs(r.amt))}</div></div>`).join('') : '<div class="hint">No activity yet</div>';
+  return rows.length ? rows.map(r => `<div class="row" style="cursor:default"><div><div class="t">${esc(r.txt)}</div>
+    <div class="meta">${esc(fmtDate(r.date))} ${esc(r.time || '')}</div></div>
+    <div class="amt">${r.amt < 0 ? '−' : '+'}${fmt(Math.abs(r.amt))}</div></div>`).join('') : '<div class="hint">No activity yet</div>';
 }
 function bindBank(id) {
+  const rid = uid();
   $('#saveBank').onclick = async () => {
     const name = $('#f_bname').value.trim();
     if (!name) return toast('Enter an account nickname');
-    const data = { name, bank_name: $('#f_bbank').value.trim(), notes: $('#f_bnotes').value.trim() };
+    const data = { name, bank_name: $('#f_bbank').value.trim(), notes: $('#f_bnotes').value.trim(), req_id: rid };
     try {
       if (id) await write({ action: 'update', sheet: 'Banks', id, data }); else await write({ action: 'add', sheet: 'Banks', data });
       closeSheet(); toast('Bank saved');
@@ -996,8 +1108,7 @@ function bindBank(id) {
   };
   if (id && $('#delBank')) $('#delBank').onclick = async () => {
     const used = S.payments.some(p => same(p.bank_id, id)) || S.deliveries.some(d => same(d.charge_bank_id, id));
-    const msg = used ? 'This bank has payments or charges recorded. Delete it anyway? Those records stay in the Sheet.' : 'Delete this bank account?';
-    if (!confirm(msg)) return;
+    if (!confirm(used ? 'This bank has payments or charges recorded. Delete it anyway? Those records stay in the Sheet.' : 'Delete this bank account?')) return;
     try { await write({ action: 'delete', sheet: 'Banks', id }); closeSheet(); toast('Deleted'); } catch (e) {}
   };
 }
@@ -1005,36 +1116,39 @@ function addBank() { openSheet('New bank account', bankForm()); bindBank(null); 
 function openBank(id) { openSheet('Bank account', bankForm(byId(S.banks, id))); bindBank(id); }
 
 /* ============ NAVIGATION & EVENTS ============ */
-const TITLES = { stock: 'Stock', deliveries: 'Deliveries', dashboard: 'Dashboard', payments: 'Payments', customers: 'Customers', setup: 'Setup' };
-const FAB_ACTION = { stock: addStock, deliveries: addDelivery, dashboard: addDelivery, payments: () => addPayment(), customers: addCustomer };
+const TITLES = { dashboard: 'Dashboard', stock: 'Stock', deliveries: 'Deliveries', payments: 'Payments', customers: 'Customers', setup: 'Setup' };
+const FAB_ACTION = { dashboard: addDelivery, stock: addStock, deliveries: addDelivery, payments: () => addPayment(), customers: addCustomer };
 let currentView = 'dashboard';
 
 function showView(name) {
   currentView = name;
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
+  document.querySelectorAll('.navbtn').forEach(t => t.classList.toggle('active', t.dataset.view === name));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   $('#view-' + name).classList.add('active');
   $('#title').textContent = TITLES[name];
   $('#fab').style.display = name === 'setup' ? 'none' : 'grid';
+  $('#nav').style.display = name === 'setup' ? 'none' : 'flex';
+  $('#searchWrap').classList.toggle('hide', name === 'setup' || name === 'dashboard');
+  $('#q').value = '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
 }
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.view));
+document.querySelectorAll('.navbtn').forEach(t => t.onclick = () => showView(t.dataset.view));
 $('#setupBtn').onclick = () => showView('setup');
 $('#themeBtn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-$('#syncBtn').onclick = () => load();
+$('#syncBtn').onclick = () => load(true);
 $('#fab').onclick = () => FAB_ACTION[currentView] && FAB_ACTION[currentView]();
+$('#q').addEventListener('input', render);
 $('#addBankBtn').onclick = addBank;
 $('#addCustomerBtn').onclick = addCustomer;
-$('#addLendBtn')?.addEventListener('click', () => {});
 $('#saveUrlBtn').onclick = () => {
   const u = $('#scriptUrl').value.trim();
   if (!u.startsWith('https://script.google.com/')) return toast('That does not look like a script URL');
   localStorage.setItem(LS_KEY, u);
-  localStorage.setItem(BIZ_KEY, $('#bizName').value.trim());
-  toast('Connected'); load(); showView('dashboard');
+  toast('Connected'); load(true); showView('dashboard');
 };
 
-// One click handler for every list row and in-sheet action
+// One click handler for every row and in-sheet action
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -1050,10 +1164,10 @@ document.addEventListener('click', e => {
 });
 
 /* ============ START ============ */
+paintChrome();
 applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 $('#scriptUrl').value = localStorage.getItem(LS_KEY) || '';
-$('#bizName').value = biz();
-if (url()) { load(); showView('dashboard'); }
+if (url()) { showView('dashboard'); load(false); }
 else { showView('setup'); toast('Connect your inventory script first'); }
 </script>
 </body>
