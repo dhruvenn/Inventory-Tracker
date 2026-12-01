@@ -38,6 +38,7 @@
   }
   .mono { font-family: "Necto Mono", ui-monospace, "SF Mono", Menlo, monospace; }
   body.busy .btn, body.busy .round, body.busy .fab, body.busy .navbtn, body.busy .seg button { pointer-events: none; opacity: .55; }
+  body.busy .btn:disabled { opacity: 1; background: var(--fg); color: var(--bg); }
 
   /* ---------- Top bar ---------- */
   .top { display: flex; align-items: flex-end; justify-content: space-between; padding: 18px 20px 6px; }
@@ -246,7 +247,7 @@
   <button class="navbtn" data-view="customers" aria-label="Customers"></button>
 </nav>
 
-<div class="savebar" id="saveBar"><div class="fillbar"></div><span id="saveTxt">Saving…</span><span class="mono" id="saveSec">4</span><span>s</span></div>
+
 
 <div class="sheet" id="sheet">
   <div class="panel">
@@ -264,7 +265,7 @@
 /* ============ CONFIG ============ */
 const DEFAULT_SCRIPT_URL = '';
 const LS_KEY = 'inv_script_url', THEME_KEY = 'inv_theme';
-const DEFAULT_SPB = 25, LOCK_MS = 4000;
+const DEFAULT_SPB = 25, LOCK_MS = 5000;
 
 /* ============ ICONS ============ */
 const ICON = {
@@ -354,19 +355,25 @@ async function api(method, payload) {
 }
 
 let locked = false;
-// Every save/delete goes through here. Buttons lock and a 4-second timer shows.
-// A second tap during this time is ignored, so no duplicate entries.
+let lastBtn = null;
+// Remember which button was pressed, so the countdown appears on that exact button
+document.addEventListener('click', e => { lastBtn = e.target.closest('button'); }, true);
+
+// Every save/delete goes through here. The pressed button shows "Saving… 5s" and stays
+// disabled until the Sheet has finished, so a second tap cannot create a duplicate entry.
 async function runLocked(fn) {
   if (locked) { toast('Please wait, saving…'); return false; }
   locked = true;
   document.body.classList.add('busy');
-  const bar = $('#saveBar');
-  $('#saveTxt').textContent = 'Saving…';
-  $('#saveSec').textContent = '4';
-  bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('show', 'run');
-  let sec = 4;
-  const iv = setInterval(() => { sec = Math.max(0, sec - 1); $('#saveSec').textContent = sec; }, 1000);
+  const btn = lastBtn;
+  const original = btn ? btn.innerHTML : '';
   const start = Date.now();
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((LOCK_MS - (Date.now() - start)) / 1000));
+    if (btn) { btn.disabled = true; btn.textContent = `Saving… ${left}s`; }
+  };
+  tick();
+  const iv = setInterval(tick, 200);
   let ok = true;
   try { await fn(); }
   catch (e) { ok = false; toast('Save failed: ' + (e.message || 'check your script')); }
@@ -374,8 +381,7 @@ async function runLocked(fn) {
     const left = LOCK_MS - (Date.now() - start);
     if (left > 0) await delay(left);
     clearInterval(iv);
-    $('#saveTxt').textContent = ok ? 'Saved' : 'Not saved';
-    setTimeout(() => { bar.classList.remove('run', 'show'); }, 700);
+    if (btn) { btn.disabled = false; btn.innerHTML = original; }
     locked = false;
     document.body.classList.remove('busy');
   }
